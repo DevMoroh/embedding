@@ -1,4 +1,4 @@
-# Генерує Amplifier.kicad_sch: схема зі скріну (міст + інструментальний підсилювач на MCP6004)
+# Генерує Amplifier.kicad_sch: схема зі скріну (міст + інструментальний підсилювач на двох MCP6002)
 import sys, os, uuid, math, json
 sys.path.insert(0, '.')
 from sexp import *
@@ -61,7 +61,7 @@ FOOT = {
     'POT': 'Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical',
     'C': 'Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm',
     'CP': 'Capacitor_THT:CP_Radial_D5.0mm_P2.00mm',
-    'U': 'Package_DIP:DIP-14_W7.62mm',
+    'U': 'Package_DIP:DIP-8_W7.62mm',
     'J': 'Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical',
     'H': 'MountingHole:MountingHole_3.2mm_M3',
     'ESP': 'amplifier:YD-ESP32-S3',
@@ -69,7 +69,7 @@ FOOT = {
 KIND = {
     'R': ('Device:R', 'R'), 'POT': ('Device:R_Potentiometer', 'POT'),
     'C': ('Device:C', 'C'), 'CP': ('Device:C_Polarized', 'CP'),
-    'U': ('Amplifier_Operational:MCP6004', 'U'), 'J': ('Connector_Generic:Conn_01x03', 'J'),
+    'U': ('Amplifier_Operational:MCP6002-xP', 'U'), 'J': ('Connector_Generic:Conn_01x03', 'J'),
     'H': ('Mechanical:MountingHole', 'H'),
     'ESP': ('amplifier:YD-ESP32-S3', 'ESP'),
 }
@@ -149,8 +149,8 @@ wire(r15['3'], (16, 28))
 wire((16, 19), (19, 19)); label('a2', 19, 19)
 text('Нуль', 19, 27.8)
 
-# Вхідні повторювачі з підсиленням: U1A (a1) і U1B (a2)
-ua = place('U', 'U1', 'MCP6004', 34, 10, unit=1)
+# Дві MCP6002-I/P (PDIP-8): U1A і U2A — вхідний каскад (a1 і a2), U2B — диференційний каскад, U1B — запасний
+ua = place('U', 'U1', 'MCP6002-I/P', 34, 10, unit=1)
 c1 = place('C', 'C1', '0.1u', 24, 11.5)
 r17 = place('R', 'R17', '1k', 27.5, 9, rot=90)
 power('GND', 24, 14)
@@ -173,7 +173,7 @@ wire(r25['2'], r23['1'])
 wire(r23['2'], (r23['2'][0], r23['3'][1]), r23['3'])
 wire(r23['3'], (39, 24), r24['1'])
 
-ub = place('U', 'U1', 'MCP6004', 34, 30, unit=2, mirror=True)  # «−» зверху, щоб не перетинати дроти
+ub = place('U', 'U2', 'MCP6002-I/P', 34, 30, unit=1, mirror=True)  # «−» зверху, щоб не перетинати дроти
 c2 = place('C', 'C2', '0.1u', 24, 32.5)
 r16 = place('R', 'R16', '1k', 27.5, 31, rot=90)
 power('GND', 24, 35)
@@ -182,12 +182,12 @@ r16_in, r16_out = sorted([r16['1'], r16['2']])
 wire((22, 31), (24, 31), r16_in)
 wire((24, 31), c2['1'])
 wire(c2['2'], (24, 35))
-wire(r16_out, ub['5'])
-wire((39, 24), (30, 24), (30, 29), ub['6'])
-wire(ub['7'], (39, 30), r24['2'])
+wire(r16_out, ub['3'])
+wire((39, 24), (30, 24), (30, 29), ub['2'])
+wire(ub['1'], (39, 30), r24['2'])
 
-# Диференційний каскад U1C, Кус = R19/R18 = 10
-uc = place('U', 'U1', 'MCP6004', 52, 20, unit=3)
+# Диференційний каскад U2B, Кус = R19/R18 = 10
+uc = place('U', 'U2', 'MCP6002-I/P', 52, 20, unit=2)
 r20 = place('R', 'R20', '1k', 45.5, 19, rot=90)
 r18 = place('R', 'R18', '1k', 45.5, 21, rot=90)
 r21 = place('R', 'R21', '10k', 48, 24.5)
@@ -200,12 +200,12 @@ wire((39, 10), (43, 10), (43, 19), r20_in)
 label('out1', 41, 10)
 wire((39, 30), (43, 30), (43, 21), r18_in)
 label('out2', 41, 30)
-wire(r20_out, (48, 19), uc['10'])
+wire(r20_out, (48, 19), uc['5'])
 wire((48, 19), r21['1'])
 wire(r21['2'], (48, 27))
-wire(r18_out, uc['9'])
+wire(r18_out, uc['6'])
 wire(r18_out, (47, 29), r19_in)
-wire(uc['8'], (56, 20), (60, 20))
+wire(uc['7'], (56, 20), (60, 20))
 wire(r19_out, (56, 29), (56, 20))
 label('out3', 58, 20)
 
@@ -218,16 +218,22 @@ power('GND', 59, 23)
 wire(j1['3'], (59, 21), (59, 23))
 flag(57, 22); wire((59, 22), (57, 22))
 
-# Невикористаний U1D: повторювач із входом на GND
-ud = place('U', 'U1', 'MCP6004', 68, 10, unit=4)
+# Невикористаний U1B: повторювач із входом на GND
+ud = place('U', 'U1', 'MCP6002-I/P', 68, 10, unit=2)
 power('GND', 63, 10)
-wire(ud['12'], (63, 9), (63, 10))
-wire(ud['13'], (64, 11), (64, 13), (72, 13), (72, 10), ud['14'])
+wire(ud['5'], (63, 9), (63, 10))
+wire(ud['6'], (64, 11), (64, 13), (72, 13), (72, 10), ud['7'])
 
-# Живлення U1 і блокувальні конденсатори
-ue = place('U', 'U1', 'MCP6004', 68, 30, unit=5)
-power('+3V3', 67, 26); wire((67, 26), ue['4'])
-power('GND', 67, 34); wire(ue['11'], (67, 34))
+# Живлення U1, U2 і блокувальні конденсатори (по одному біля кожної мікросхеми)
+ue = place('U', 'U1', 'MCP6002-I/P', 68, 30, unit=3)
+power('+3V3', 67, 26); wire((67, 26), ue['8'])
+power('GND', 67, 34); wire(ue['4'], (67, 34))
+uf = place('U', 'U2', 'MCP6002-I/P', 80, 30, unit=3)
+power('+3V3', 79, 26); wire((79, 26), uf['8'])
+power('GND', 79, 34); wire(uf['4'], (79, 34))
+c5 = place('C', 'C5', '0.1u', 83, 30.5)
+power('+3V3', 83, 28); wire((83, 28), c5['1'])
+power('GND', 83, 33); wire(c5['2'], (83, 33))
 c3 = place('C', 'C3', '0.1u', 71, 30.5)
 power('+3V3', 71, 28); wire((71, 28), c3['1'])
 power('GND', 71, 33); wire(c3['2'], (71, 33))
@@ -236,7 +242,7 @@ power('+3V3', 74, 28); wire((74, 28), c4['1'])
 power('GND', 74, 33); wire(c4['2'], (74, 33))
 
 # Модуль YD-ESP32-S3: живить підсилювач від свого 3V3, out3 читає АЦП на GPIO4 (ADC1_CH3)
-esp = place('ESP', 'U2', 'YD-ESP32-S3', 95, 22)
+esp = place('ESP', 'U3', 'YD-ESP32-S3', 95, 22)
 label('out3', esp['4'][0] - 3, esp['4'][1]); wire((esp['4'][0] - 3, esp['4'][1]), esp['4'])
 power('+3V3', esp['1'][0] - 2, esp['1'][1] - 2)
 wire(esp['1'], (esp['1'][0] - 2, esp['1'][1]), (esp['1'][0] - 2, esp['1'][1] - 2))
@@ -254,7 +260,7 @@ text('GPIO4 = ADC1_CH3\nживлення підсилювача: 3V3 модул�
 for i in range(4):
     place('H', 'H%d' % (i + 1), 'MountingHole', 64 + 4 * i, 40)
 
-text('Мостовий підсилювач: міст R9-R15, інструментальний підсилювач U1A/U1B, диференційний каскад U1C', 8, 6, 2.0)
+text('Мостовий підсилювач: міст R9-R15, інструментальний підсилювач U1A/U2A, диференційний каскад U2B (2 x MCP6002)', 8, 6, 2.0)
 text('Vout = (a1 - a2) * (1 + 2*10k / (R25 + R23)) * 10', 30, 38)
 
 # ---------- розбиваємо дроти в точках дотику та ставимо вузли ----------

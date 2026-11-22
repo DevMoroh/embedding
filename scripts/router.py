@@ -212,14 +212,35 @@ def span(net):
 
 routable = [n for n in net_names if n not in POUR_NETS and sum(1 for p in pads if p['net'] == n) > 1]
 power = [n for n in routable if n in WIDTH]
-order = sorted([n for n in routable if n not in WIDTH], key=span) + sorted(power, key=span)
-for attempt in range(30):
-    tracks, vias, failed = route_all(order)
-    if not failed: break
-    print('attempt', attempt, 'failed:', failed, file=sys.stderr)
-    for f in failed:
-        order.remove(f); order.insert(0, f)
-else:
+signals = sorted([n for n in routable if n not in WIDTH], key=span)
+
+def score(tracks, vias):
+    length = sum(math.hypot(t[2] - t[0], t[3] - t[1]) for segs in tracks.values() for t in segs)
+    return length + 15 * sum(len(v) for v in vias.values())
+
+# Порядок розведення сильно впливає на результат: пробуємо кілька порядків і беремо
+# найкоротший варіант з найменшою кількістю перехідних отворів
+import random
+rng = random.Random(1)
+candidates = [signals + sorted(power, key=span), sorted(power, key=span) + signals]
+for _ in range(int(sys.argv[4]) if len(sys.argv) > 4 else 24):
+    o = list(routable); rng.shuffle(o); candidates.append(o)
+best = None
+base = {hw: [list(l) for l in grids[hw]] for hw in CLASSES}
+for order in candidates:
+    for hw in CLASSES: grids[hw] = [list(l) for l in base[hw]]
+    order = list(order)
+    for attempt in range(10):
+        tracks, vias, failed = route_all(order)
+        if not failed: break
+        for f in failed:
+            order.remove(f); order.insert(0, f)
+    if failed: continue
+    sc = score(tracks, vias)
+    if best is None or sc < best[0]:
+        best = (sc, tracks, vias)
+if best is None:
     sys.exit('routing failed')
+_, tracks, vias = best
 json.dump(dict(tracks=tracks, vias=vias), open(sys.argv[2], 'w'))
-print('routed', len(order), 'nets,', sum(len(v) for v in tracks.values()), 'segments,', sum(len(v) for v in vias.values()), 'vias')
+print('routed', len(routable), 'nets,', sum(len(v) for v in tracks.values()), 'segments,', sum(len(v) for v in vias.values()), 'vias, score', round(best[0]))

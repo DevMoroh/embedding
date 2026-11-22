@@ -68,7 +68,9 @@ for c in net_xml.find('components'):
     fp = add_fp(c.findtext('footprint'), ref, c.findtext('value'), x, y, rot, sp + ts)
     fp.Value().SetVisible(False)
     if ref.startswith('H'): fp.Reference().SetVisible(False)
-    if ref == 'U2':
+    if ref in ('U1', 'U2'):   # позначення — всередині корпусу DIP, щоб не налазило на конденсатори
+        fp.Reference().SetPosition(P(x + 3.81, y + 3.81)); fp.Reference().SetTextAngleDegrees(90)
+    if ref == 'U3':
         fp.Reference().SetPosition(P(x - 20, y + 9)); fp.Reference().SetTextAngleDegrees(0)
 
 
@@ -99,7 +101,7 @@ def gnd_zone(layer, priority, connection=pcbnew.ZONE_CONNECTION_THERMAL):
         ol.Append(mm(x + OX), mm(y + OY))
     board.Add(z)
 # Під антеною модуля — без міді: заборонна зона для доріжок, перехідних отворів і полігонів
-ax, ay = PLACE['U2'][0], PLACE['U2'][1]
+ax, ay = PLACE['U3'][0], PLACE['U3'][1]
 ka = pcbnew.ZONE(board); ka.SetIsRuleArea(True)
 ka.SetLayerSet(pcbnew.LSET.AllCuMask())
 ka.SetDoNotAllowTracks(True); ka.SetDoNotAllowVias(True); ka.SetDoNotAllowPads(False); ka.SetDoNotAllowFootprints(False)
@@ -118,9 +120,9 @@ silk('Нуль', PLACE['R15'][0] + 3.6, PLACE['R15'][1] + 2.5, rot=90)
 silk('Кп', PLACE['R23'][0] + 3.85, PLACE['R23'][1] + 2.54, 0.9, rot=90)
 for k, t in enumerate(('+3V3', 'OUT', 'GND')):
     silk(t, PLACE['J1'][0] - 3.3, PLACE['J1'][1] + 2.54 * k, 0.8)
-silk('Bridge amplifier MCP6004 + YD-ESP32-S3', 32, 50.0, 1.2)
+silk('Bridge amplifier 2x MCP6002 + YD-ESP32-S3', 32, 50.0, 1.2)
 silk('Beetroot EMB 4', 32, 51.8, 0.9)
-silk('USB', PLACE['U2'][0] - 59.2, PLACE['U2'][1] + 14.0, 1.0, rot=90)
+silk('USB', PLACE['U3'][0] - 59.2, PLACE['U3'][1] + 14.0, 1.0, rot=90)
 
 pcbnew.SaveBoard(os.path.join(OUT, 'Amplifier.kicad_pcb'), board)
 
