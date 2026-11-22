@@ -81,6 +81,8 @@ for hw in CLASSES:
             for i in range(NX):
                 x, y = i * G, j * G
                 if x < m or y < m or x > BW - m or y > BH - m: g[j * NX + i] = BLOCK
+for (x0, y0, x1, y1) in data.get('keepouts', []):
+    mark(('rect', (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2), BLOCK, (0, 1))
 for (hx, hy) in HOLES:
     mark(('circle', hx, hy, 1.6), BLOCK, (0, 1))
 for p in pads:

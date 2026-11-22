@@ -43,9 +43,11 @@ pad_net = {}
 for n in net_xml.find('nets'):
     for node in n: pad_net[(node.get('ref'), node.get('pin'))] = n.get('name')
 
+LOCAL_FP = {'amplifier': os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib_kicad', 'amplifier.pretty')}
+
 def add_fp(libname, ref, value, x, y, rot, path=None):
     lib, name = libname.split(':')
-    fp = pcbnew.FootprintLoad(FPDIR + lib + '.pretty', name)
+    fp = pcbnew.FootprintLoad(LOCAL_FP.get(lib, FPDIR + lib + '.pretty'), name)
     fp.SetReference(ref); fp.SetValue(value)
     fp.SetFPIDAsString(libname)
     board.Add(fp)
@@ -66,6 +68,8 @@ for c in net_xml.find('components'):
     fp = add_fp(c.findtext('footprint'), ref, c.findtext('value'), x, y, rot, sp + ts)
     fp.Value().SetVisible(False)
     if ref.startswith('H'): fp.Reference().SetVisible(False)
+    if ref == 'U2':
+        fp.Reference().SetPosition(P(x - 20, y + 9)); fp.Reference().SetTextAngleDegrees(0)
 
 
 def silk(text, x, y, size=1.0, layer=pcbnew.F_SilkS, rot=0):
@@ -85,24 +89,38 @@ if ROUTES:
             v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); v.SetNet(nets[name]); board.Add(v)
 
 # Полігони GND на обох шарах: нижній — суцільна земля, верхній заповнює вільні місця
-def gnd_zone(layer, priority):
+def gnd_zone(layer, priority, connection=pcbnew.ZONE_CONNECTION_THERMAL):
     z = pcbnew.ZONE(board); z.SetLayer(layer); z.SetNet(nets['GND']); z.SetAssignedPriority(priority)
     z.SetLocalClearance(mm(0.3)); z.SetMinThickness(mm(0.25))
     z.SetThermalReliefGap(mm(0.5)); z.SetThermalReliefSpokeWidth(mm(0.5))
-    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+    z.SetPadConnection(connection)
     ol = z.Outline(); ol.NewOutline()
     for (x, y) in [(0.3, 0.3), (W - 0.3, 0.3), (W - 0.3, H - 0.3), (0.3, H - 0.3)]:
         ol.Append(mm(x + OX), mm(y + OY))
     board.Add(z)
+# Під антеною модуля — без міді: заборонна зона для доріжок, перехідних отворів і полігонів
+ax, ay = PLACE['U2'][0], PLACE['U2'][1]
+ka = pcbnew.ZONE(board); ka.SetIsRuleArea(True)
+ka.SetLayerSet(pcbnew.LSET.AllCuMask())
+ka.SetDoNotAllowTracks(True); ka.SetDoNotAllowVias(True); ka.SetDoNotAllowPads(False); ka.SetDoNotAllowFootprints(False)
+try: ka.SetDoNotAllowZoneFills(True)
+except AttributeError: ka.SetDoNotAllowCopperPour(True)
+ol = ka.Outline(); ol.NewOutline()
+for (x, y) in [(ax - 0.5, ay + 3.5), (min(ax + 7, W - 0.1), ay + 3.5), (min(ax + 7, W - 0.1), ay + 24.5), (ax - 0.5, ay + 24.5)]:
+    ol.Append(mm(x + OX), mm(y + OY))
+ka.SetZoneName('ESP32 antenna keepout')
+board.Add(ka)
+
 if ROUTES:
-    gnd_zone(pcbnew.B_Cu, 0); gnd_zone(pcbnew.F_Cu, 0)   # заливку робить kicad-cli --refill-zones
+    gnd_zone(pcbnew.B_Cu, 0); gnd_zone(pcbnew.F_Cu, 0, pcbnew.ZONE_CONNECTION_FULL)   # заливку робить kicad-cli --refill-zones
 
 silk('Нуль', PLACE['R15'][0] + 3.6, PLACE['R15'][1] + 2.5, rot=90)
 silk('Кп', PLACE['R23'][0] + 3.85, PLACE['R23'][1] + 2.54, 0.9, rot=90)
 for k, t in enumerate(('+3V3', 'OUT', 'GND')):
     silk(t, PLACE['J1'][0] - 3.3, PLACE['J1'][1] + 2.54 * k, 0.8)
-silk('Bridge amplifier MCP6004', 30, H - 3.0, 1.2)
-silk('Beetroot EMB 4', 30, H - 1.4, 0.9)
+silk('Bridge amplifier MCP6004 + YD-ESP32-S3', 32, 50.0, 1.2)
+silk('Beetroot EMB 4', 32, 51.8, 0.9)
+silk('USB', PLACE['U2'][0] - 59.2, PLACE['U2'][1] + 14.0, 1.0, rot=90)
 
 pcbnew.SaveBoard(os.path.join(OUT, 'Amplifier.kicad_pcb'), board)
 
@@ -118,5 +136,6 @@ for fp in board.GetFootprints():
         pads.append(dict(ref=fp.GetReference(), num=pad.GetNumber(), net=pad.GetNetname(),
                          x=pcbnew.ToMM(pos.x) - OX, y=pcbnew.ToMM(pos.y) - OY, sx=sx, sy=sy, shape=shape,
                          drill=pcbnew.ToMM(pad.GetDrillSize().x)))
-json.dump(dict(w=BOARD_W, h=BOARD_H, pads=pads), open(os.path.join(OUT, 'pads.json'), 'w'), indent=0)
+keep = [(ax - 0.5, ay + 3.5, min(ax + 7, W - 0.1), ay + 24.5)]
+json.dump(dict(w=BOARD_W, h=BOARD_H, pads=pads, keepouts=keep), open(os.path.join(OUT, 'pads.json'), 'w'), indent=0)
 print('footprints', len(board.GetFootprints()), 'pads', len(pads))

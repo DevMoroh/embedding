@@ -4,8 +4,8 @@ got = {}
 for n in r.find('nets'):
     got[frozenset(f"{x.get('ref')}.{x.get('pin')}" for x in n)] = n.get('name')
 want = {
- '+3V3': 'R10.1 R13.1 U1.4 C3.1 C4.1 J1.1',
- 'GND':  'R14.2 R15.2 R15.3 C1.2 C2.2 R21.2 J1.3 U1.11 C3.2 C4.2 U1.12',
+ '+3V3': 'R10.1 R13.1 U1.4 C3.1 C4.1 J1.1 U2.1',
+ 'GND':  'R14.2 R15.2 R15.3 C1.2 C2.2 R21.2 J1.3 U1.11 C3.2 C4.2 U1.12 U2.22 U2.23 U2.24 U2.44',
  'a1':   'R10.2 R11.1 C1.1 R17.?',
  'a2':   'R13.2 R9.1 C2.1 R16.?',
  'sens': 'R11.2 R11.3 R12.1',
@@ -20,7 +20,7 @@ want = {
  'out2': 'U1.7 R24.2 R18.?',
  'p_c':  'R20.? R21.1 U1.10',
  'n_c':  'R18.? U1.9 R19.?',
- 'out3': 'U1.8 R19.? J1.2',
+ 'out3': 'U1.8 R19.? J1.2 U2.4',
  'n_d':  'U1.13 U1.14',
 }
 # Розвʼязуємо '?' (неважливий номер виводу резистора) за фактичним netlist
@@ -34,6 +34,6 @@ for name, spec in want.items():
         ok = False; print('MISMATCH', name, spec)
     else:
         print('ok', name, '->', got[match[0]], sorted(match[0]))
-got = {k: v for k, v in got.items() if not k <= {'H1.', 'H2.', 'H3.', 'H4.'}}
+got = {k: v for k, v in got.items() if not (len(k) == 1 and next(iter(k)).startswith('U2.'))}
 print('nets total', len(got), 'expected', len(want))
 print('ALL OK' if ok and len(got) == len(want) else 'FAIL')

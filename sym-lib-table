@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "amplifier")(type "KiCad")(uri "${KIPRJMOD}/lib_kicad/amplifier.kicad_sym")(options "")(descr "YD-ESP32-S3 (github.com/shkuznetsov/YD-ESP32-S3, MIT)"))
+)

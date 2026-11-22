@@ -1,9 +1,10 @@
 # Генерує Amplifier.kicad_sch: схема зі скріну (міст + інструментальний підсилювач на MCP6004)
-import sys, uuid, math, json
+import sys, os, uuid, math, json
 sys.path.insert(0, '.')
 from sexp import *
 
 LIB = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols/'
+LOCAL_LIBS = {'amplifier': os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib_kicad', 'amplifier.kicad_sym')}
 G = 2.54
 PROJECT = 'Amplifier'
 ROOT_UUID = str(uuid.uuid5(uuid.NAMESPACE_URL, 'amplifier-root'))
@@ -16,7 +17,8 @@ def uid():
 libs = {}
 def libsym(lib, name):
     if lib not in libs:
-        libs[lib] = {s[1]: s for s in find(parse(open(LIB + lib + '.kicad_sym').read()), 'symbol')}
+        path = LOCAL_LIBS.get(lib, LIB + lib + '.kicad_sym')
+        libs[lib] = {s[1]: s for s in find(parse(open(path).read()), 'symbol')}
     return libs[lib][name]
 
 def flatten(lib, name):
@@ -62,12 +64,14 @@ FOOT = {
     'U': 'Package_DIP:DIP-14_W7.62mm',
     'J': 'Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical',
     'H': 'MountingHole:MountingHole_3.2mm_M3',
+    'ESP': 'amplifier:YD-ESP32-S3',
 }
 KIND = {
     'R': ('Device:R', 'R'), 'POT': ('Device:R_Potentiometer', 'POT'),
     'C': ('Device:C', 'C'), 'CP': ('Device:C_Polarized', 'CP'),
     'U': ('Amplifier_Operational:MCP6004', 'U'), 'J': ('Connector_Generic:Conn_01x03', 'J'),
     'H': ('Mechanical:MountingHole', 'H'),
+    'ESP': ('amplifier:YD-ESP32-S3', 'ESP'),
 }
 
 symbols = []   # (lib_id, ref, value, x, y, rot, unit, footprint, desc)
@@ -76,6 +80,7 @@ labels = []    # (name, x, y)
 texts = []     # (text, x, y, size)
 pin_points = []  # усі кінці пінів: (x, y)
 pwr_count = [0]
+no_connects = []  # (x, y) у мм
 
 def xf(x, y, rot):
     vx, vy = x, -y
@@ -209,7 +214,6 @@ j1 = place('J', 'J1', 'Conn_01x03', 62, 20, desc='1: +3V3, 2: OUT3, 3: GND')
 power('+3V3', 59, 17)
 wire(j1['1'], (59, 19), (59, 17))
 text('1: +3V3\n2: OUT\n3: GND', 64.5, 18.5, 1.27)
-flag(57, 18); wire((59, 18), (57, 18))
 power('GND', 59, 23)
 wire(j1['3'], (59, 21), (59, 23))
 flag(57, 22); wire((59, 22), (57, 22))
@@ -230,6 +234,22 @@ power('GND', 71, 33); wire(c3['2'], (71, 33))
 c4 = place('CP', 'C4', '10u', 74, 30.5)
 power('+3V3', 74, 28); wire((74, 28), c4['1'])
 power('GND', 74, 33); wire(c4['2'], (74, 33))
+
+# Модуль YD-ESP32-S3: живить підсилювач від свого 3V3, out3 читає АЦП на GPIO4 (ADC1_CH3)
+esp = place('ESP', 'U2', 'YD-ESP32-S3', 95, 22)
+label('out3', esp['4'][0] - 3, esp['4'][1]); wire((esp['4'][0] - 3, esp['4'][1]), esp['4'])
+power('+3V3', esp['1'][0] - 2, esp['1'][1] - 2)
+wire(esp['1'], (esp['1'][0] - 2, esp['1'][1]), (esp['1'][0] - 2, esp['1'][1] - 2))
+power('GND', esp['22'][0] - 2, esp['22'][1] + 2)
+wire(esp['22'], (esp['22'][0] - 2, esp['22'][1]), (esp['22'][0] - 2, esp['22'][1] + 2))
+gx = esp['23'][0] + 2
+power('GND', gx, esp['23'][1] + 2)
+wire(esp['44'], (gx, esp['44'][1]), (gx, esp['24'][1]), (gx, esp['23'][1]), (gx, esp['23'][1] + 2))
+wire(esp['24'], (gx, esp['24'][1])); wire(esp['23'], (gx, esp['23'][1]))
+for num, pt in esp.items():
+    if num not in ('1', '4', '22', '23', '24', '44'):
+        no_connects.append((round(pt[0] * G, 3), round(pt[1] * G, 3)))
+text('GPIO4 = ADC1_CH3\nживлення підсилювача: 3V3 модуля', 88, 36, 1.27)
 
 for i in range(4):
     place('H', 'H%d' % (i + 1), 'MountingHole', 64 + 4 * i, 40)
@@ -285,6 +305,8 @@ for p in junctions:
 for a, b in wires:
     doc.append([Sym('wire'), [Sym('pts'), [Sym('xy'), a[0], a[1]], [Sym('xy'), b[0], b[1]]],
                 [Sym('stroke'), [Sym('width'), 0], [Sym('type'), Sym('default')]], [Sym('uuid'), uid()]])
+for x, y in no_connects:
+    doc.append([Sym('no_connect'), [Sym('at'), x, y], [Sym('uuid'), uid()]])
 for name, x, y in labels:
     doc.append([Sym('label'), name, [Sym('at'), x, y, 0],
                 [Sym('effects'), [Sym('font'), [Sym('size'), 1.27, 1.27]], [Sym('justify'), Sym('left'), Sym('bottom')]],
@@ -307,6 +329,9 @@ for idx, (lib_id, ref, value, x, y, rot, unit, fp, desc) in enumerate(symbols):
     elif lib_id.startswith('Amplifier'):
         s.append(prop('Reference', ref, x + 2.54, y - 5.08))
         s.append(prop('Value', value, x + 2.54, y + 5.08, hide=unit != 1))
+    elif lib_id.startswith('amplifier'):
+        s.append(prop('Reference', ref, x, y - 31.75))
+        s.append(prop('Value', value, x, y - 29.21))
     elif lib_id.startswith('Mechanical'):
         s.append(prop('Reference', ref, x + 2.54, y - 1.27))
         s.append(prop('Value', value, x + 2.54, y + 1.27, hide=True))
