@@ -9,3 +9,4 @@
 *-backups/
 fp-info-cache
 ~*.lck
+.history/

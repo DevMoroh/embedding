@@ -6,7 +6,7 @@ from place import *
 OUT = sys.argv[1]            # каталог проєкту
 ROUTES = sys.argv[2] if len(sys.argv) > 2 else None
 FPDIR = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/'
-OX, OY = 100.0, 100.0        # зсув плати на аркуші
+OX, OY = 81.915, 86.0425     # положення плати на аркуші (як у відредагованому в KiCad файлі)
 mm = pcbnew.FromMM
 def P(x, y): return pcbnew.VECTOR2I(mm(x + OX), mm(y + OY))
 
