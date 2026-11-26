@@ -38,6 +38,7 @@ static int16_t pot_to_speed(uint32_t raw) {
     if (position > 100) position = 100;
     if (position < -100) position = -100;
 
+    // Якщо ручка близько до середини, вважаємо її нульовою
     const int32_t magnitude = abs(position);
     if (magnitude <= DEADBAND_PERCENT) {
         return 0;
@@ -92,6 +93,7 @@ extern "C" void app_main() {
 
     int16_t speed = 0;
     uint32_t log_elapsed_ms = 0;
+    // Записує час останнього пробудження для vTaskDelayUntil
     TickType_t last_wake = xTaskGetTickCount();
 
     while (1) {
@@ -110,6 +112,8 @@ extern "C" void app_main() {
                    (unsigned long)raw, mv, target, speed);
         }
 
+        // робимо затримку відповідно до CONTROL_PERIOD_MS, щоб підтримувати стабільний цикл управління
+        // Не використовуємо vTaskDelay, бо вона не гарантує стабільний цикл управління
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(CONTROL_PERIOD_MS));
     }
 }
