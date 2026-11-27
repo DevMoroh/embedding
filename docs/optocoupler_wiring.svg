@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" font-family="Helvetica,Arial,sans-serif">
+<rect width="1200" height="740" fill="#fff"/>
+<rect x="0" y="0" width="560" height="670" fill="#eaf2ff"/><rect x="560" y="0" width="640" height="670" fill="#fff1e6"/>
+<text x="280" y="40" text-anchor="middle" font-size="22" fill="#1f5fbf" font-weight="bold">Бік MCU · земля GND_MCU</text>
+<text x="280" y="66" text-anchor="middle" font-size="15" fill="#1f5fbf">живиться від USB</text>
+<text x="880" y="40" text-anchor="middle" font-size="22" fill="#c0560a" font-weight="bold">Бік живлення · земля GND_POWER</text>
+<text x="880" y="66" text-anchor="middle" font-size="15" fill="#c0560a">окреме джерело 5 В</text>
+<line x1="560" y1="80" x2="560" y2="640" stroke="#d00" stroke-width="3" stroke-dasharray="12 8"/>
+<text x="560" y="660" text-anchor="middle" font-size="14" fill="#d00">ізоляція: через цю лінію проходить тільки світло</text>
+<rect x="40" y="140" width="180" height="420" rx="10" fill="#fff" stroke="#1f5fbf" stroke-width="3"/>
+<text x="130" y="330" text-anchor="middle" font-size="20" fill="#1f5fbf" font-weight="bold">ESP32-S3</text>
+<text x="130" y="355" text-anchor="middle" font-size="14" fill="#1f5fbf">YD-ESP32-S3</text>
+<rect x="480" y="150" width="160" height="140" rx="8" fill="#fafafa" stroke="#555" stroke-width="2"/>
+<text x="560" y="142" text-anchor="middle" font-size="15" fill="#222" font-weight="bold">U1 PC817</text>
+<text x="474" y="174" text-anchor="end" font-size="12" fill="#666">1</text>
+<text x="474" y="254" text-anchor="end" font-size="12" fill="#666">2</text>
+<text x="646" y="174" text-anchor="start" font-size="12" fill="#666">4</text>
+<text x="646" y="254" text-anchor="start" font-size="12" fill="#666">3</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="480,180 520,180 520,205"/>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="520,235 520,260 480,260"/>
+<polygon points="505,205 535,205 520,233" fill="#ffe08a" stroke="#222" stroke-width="2"/>
+<line x1="505" y1="235" x2="535" y2="235" stroke="#222" stroke-width="2.5"/>
+<line x1="540" y1="210" x2="572" y2="210" stroke="#e0a000" stroke-width="2.5"/>
+<polygon points="572,205 582,210 572,215" fill="#e0a000"/>
+<line x1="540" y1="228" x2="572" y2="228" stroke="#e0a000" stroke-width="2.5"/>
+<polygon points="572,223 582,228 572,233" fill="#e0a000"/>
+<line x1="595" y1="200" x2="595" y2="240" stroke="#222" stroke-width="3"/>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="595,210 615,195 615,180 640,180"/>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="595,230 615,245 615,260 640,260"/>
+<polygon points="606,234 616,246 601,243" fill="#222"/>
+<text x="474" y="198" text-anchor="end" font-size="12" fill="#666">анод</text>
+<text x="474" y="278" text-anchor="end" font-size="12" fill="#666">катод</text>
+<text x="646" y="198" text-anchor="start" font-size="12" fill="#666">колектор</text>
+<text x="646" y="278" text-anchor="start" font-size="12" fill="#666">емітер</text>
+<rect x="480" y="390" width="160" height="140" rx="8" fill="#fafafa" stroke="#555" stroke-width="2"/>
+<text x="560" y="382" text-anchor="middle" font-size="15" fill="#222" font-weight="bold">U2 PC817</text>
+<text x="474" y="414" text-anchor="end" font-size="12" fill="#666">1</text>
+<text x="474" y="494" text-anchor="end" font-size="12" fill="#666">2</text>
+<text x="646" y="414" text-anchor="start" font-size="12" fill="#666">4</text>
+<text x="646" y="494" text-anchor="start" font-size="12" fill="#666">3</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="480,420 520,420 520,445"/>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="520,475 520,500 480,500"/>
+<polygon points="505,445 535,445 520,473" fill="#ffe08a" stroke="#222" stroke-width="2"/>
+<line x1="505" y1="475" x2="535" y2="475" stroke="#222" stroke-width="2.5"/>
+<line x1="540" y1="450" x2="572" y2="450" stroke="#e0a000" stroke-width="2.5"/>
+<polygon points="572,445 582,450 572,455" fill="#e0a000"/>
+<line x1="540" y1="468" x2="572" y2="468" stroke="#e0a000" stroke-width="2.5"/>
+<polygon points="572,463 582,468 572,473" fill="#e0a000"/>
+<line x1="595" y1="440" x2="595" y2="480" stroke="#222" stroke-width="3"/>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="595,450 615,435 615,420 640,420"/>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="595,470 615,485 615,500 640,500"/>
+<polygon points="606,474 616,486 601,483" fill="#222"/>
+<text x="474" y="438" text-anchor="end" font-size="12" fill="#666">анод</text>
+<text x="474" y="518" text-anchor="end" font-size="12" fill="#666">катод</text>
+<text x="646" y="438" text-anchor="start" font-size="12" fill="#666">колектор</text>
+<text x="646" y="518" text-anchor="start" font-size="12" fill="#666">емітер</text>
+<text x="212" y="185" text-anchor="end" font-size="14" fill="#1f5fbf" font-weight="bold">GPIO16</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="220,180 310,180"/>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="390,180 480,180"/>
+<rect x="310" y="170" width="80" height="20" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<text x="350.0" y="162" text-anchor="middle" font-size="14" fill="#222">R1 220 Ом</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="480,260 420,260 420,280"/>
+<polyline fill="none" stroke="#1f5fbf" stroke-width="2.5" points="420,280 420,295"/>
+<line x1="404" y1="295" x2="436" y2="295" stroke="#1f5fbf" stroke-width="2.5"/>
+<line x1="410" y1="301" x2="430" y2="301" stroke="#1f5fbf" stroke-width="2.5"/>
+<line x1="416" y1="307" x2="424" y2="307" stroke="#1f5fbf" stroke-width="2.5"/>
+<text x="420" y="330" text-anchor="middle" font-size="13" fill="#1f5fbf" font-weight="bold">GND_MCU</text>
+<text x="212" y="425" text-anchor="end" font-size="14" fill="#1f5fbf" font-weight="bold">GPIO17</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="220,420 310,420"/>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="390,420 480,420"/>
+<rect x="310" y="410" width="80" height="20" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<text x="350.0" y="402" text-anchor="middle" font-size="14" fill="#222">R2 220 Ом</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="480,500 420,500 420,520"/>
+<polyline fill="none" stroke="#1f5fbf" stroke-width="2.5" points="420,520 420,535"/>
+<line x1="404" y1="535" x2="436" y2="535" stroke="#1f5fbf" stroke-width="2.5"/>
+<line x1="410" y1="541" x2="430" y2="541" stroke="#1f5fbf" stroke-width="2.5"/>
+<line x1="416" y1="547" x2="424" y2="547" stroke="#1f5fbf" stroke-width="2.5"/>
+<text x="420" y="570" text-anchor="middle" font-size="13" fill="#1f5fbf" font-weight="bold">GND_MCU</text>
+<text x="212" y="525" text-anchor="end" font-size="14" fill="#1f5fbf" font-weight="bold">GND</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="220,520 260,520 260,540"/>
+<polyline fill="none" stroke="#1f5fbf" stroke-width="2.5" points="260,540 260,555"/>
+<line x1="244" y1="555" x2="276" y2="555" stroke="#1f5fbf" stroke-width="2.5"/>
+<line x1="250" y1="561" x2="270" y2="561" stroke="#1f5fbf" stroke-width="2.5"/>
+<line x1="256" y1="567" x2="264" y2="567" stroke="#1f5fbf" stroke-width="2.5"/>
+<text x="260" y="590" text-anchor="middle" font-size="13" fill="#1f5fbf" font-weight="bold">GND_MCU</text>
+<rect x="900" y="200" width="160" height="360" rx="10" fill="#fff" stroke="#c0560a" stroke-width="3"/>
+<text x="980" y="235" text-anchor="middle" font-size="20" fill="#c0560a" font-weight="bold">DRV8833</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="640,180 720,180 720,170"/>
+<polyline fill="none" stroke="#c0560a" stroke-width="2.5" points="720,170 720,152"/>
+<line x1="706" y1="152" x2="734" y2="152" stroke="#c0560a" stroke-width="3"/>
+<text x="720" y="145" text-anchor="middle" font-size="13" fill="#c0560a" font-weight="bold">+5V_POWER</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="640,260 900,260"/>
+<circle cx="780" cy="260" r="5" fill="#222"/>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="780,260 780,272"/>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="780,308 780,320"/>
+<rect x="770" y="272" width="20" height="36" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<text x="796" y="295.0" text-anchor="start" font-size="14" fill="#222">R3 2.2 кОм</text>
+<polyline fill="none" stroke="#c0560a" stroke-width="2.5" points="780,320 780,335"/>
+<line x1="764" y1="335" x2="796" y2="335" stroke="#c0560a" stroke-width="2.5"/>
+<line x1="770" y1="341" x2="790" y2="341" stroke="#c0560a" stroke-width="2.5"/>
+<line x1="776" y1="347" x2="784" y2="347" stroke="#c0560a" stroke-width="2.5"/>
+<text x="780" y="370" text-anchor="middle" font-size="13" fill="#c0560a" font-weight="bold"></text>
+<text x="780" y="370" text-anchor="middle" font-size="13" fill="#c0560a" font-weight="bold">GND_POWER</text>
+<text x="908" y="265" text-anchor="start" font-size="14" fill="#c0560a" font-weight="bold">IN1</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="640,420 720,420 720,410"/>
+<polyline fill="none" stroke="#c0560a" stroke-width="2.5" points="720,410 720,392"/>
+<line x1="706" y1="392" x2="734" y2="392" stroke="#c0560a" stroke-width="3"/>
+<text x="720" y="385" text-anchor="middle" font-size="13" fill="#c0560a" font-weight="bold">+5V_POWER</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="640,500 900,500"/>
+<circle cx="780" cy="500" r="5" fill="#222"/>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="780,500 780,512"/>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="780,548 780,560"/>
+<rect x="770" y="512" width="20" height="36" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<text x="796" y="535.0" text-anchor="start" font-size="14" fill="#222">R4 2.2 кОм</text>
+<polyline fill="none" stroke="#c0560a" stroke-width="2.5" points="780,560 780,575"/>
+<line x1="764" y1="575" x2="796" y2="575" stroke="#c0560a" stroke-width="2.5"/>
+<line x1="770" y1="581" x2="790" y2="581" stroke="#c0560a" stroke-width="2.5"/>
+<line x1="776" y1="587" x2="784" y2="587" stroke="#c0560a" stroke-width="2.5"/>
+<text x="780" y="610" text-anchor="middle" font-size="13" fill="#c0560a" font-weight="bold"></text>
+<text x="780" y="610" text-anchor="middle" font-size="13" fill="#c0560a" font-weight="bold">GND_POWER</text>
+<text x="908" y="505" text-anchor="start" font-size="14" fill="#c0560a" font-weight="bold">IN2</text>
+<text x="908" y="325" text-anchor="start" font-size="14" fill="#c0560a" font-weight="bold">VCC</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="900,320 870,320 870,310"/>
+<polyline fill="none" stroke="#c0560a" stroke-width="2.5" points="870,310 870,292"/>
+<line x1="856" y1="292" x2="884" y2="292" stroke="#c0560a" stroke-width="3"/>
+<text x="870" y="285" text-anchor="middle" font-size="13" fill="#c0560a" font-weight="bold">+5V</text>
+<text x="908" y="395" text-anchor="start" font-size="14" fill="#c0560a" font-weight="bold">EEP</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="900,390 870,390 870,380"/>
+<polyline fill="none" stroke="#c0560a" stroke-width="2.5" points="870,380 870,362"/>
+<line x1="856" y1="362" x2="884" y2="362" stroke="#c0560a" stroke-width="3"/>
+<text x="870" y="355" text-anchor="middle" font-size="13" fill="#c0560a" font-weight="bold">+5V</text>
+<text x="908" y="455" text-anchor="start" font-size="14" fill="#c0560a" font-weight="bold">GND</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="900,450 870,450 870,455"/>
+<polyline fill="none" stroke="#c0560a" stroke-width="2.5" points="870,455 870,470"/>
+<line x1="854" y1="470" x2="886" y2="470" stroke="#c0560a" stroke-width="2.5"/>
+<line x1="860" y1="476" x2="880" y2="476" stroke="#c0560a" stroke-width="2.5"/>
+<line x1="866" y1="482" x2="874" y2="482" stroke="#c0560a" stroke-width="2.5"/>
+<text x="870" y="505" text-anchor="middle" font-size="13" fill="#c0560a" font-weight="bold"></text>
+<text x="1052" y="305" text-anchor="end" font-size="14" fill="#c0560a" font-weight="bold">OUT1</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="1060,300 1130,300 1130,368"/>
+<text x="1052" y="465" text-anchor="end" font-size="14" fill="#c0560a" font-weight="bold">OUT2</text>
+<polyline fill="none" stroke="#222" stroke-width="2.5" points="1060,460 1130,460 1130,412"/>
+<circle cx="1130" cy="390" r="22" fill="#fff" stroke="#222" stroke-width="2.5"/>
+<text x="1130" y="397" text-anchor="middle" font-size="20" fill="#222" font-weight="bold">M</text>
+<text x="1160" y="395" text-anchor="start" font-size="13" fill="#222">TT</text>
+<line x1="1130" y1="585" x2="1170" y2="585" stroke="#c0560a" stroke-width="3"/><line x1="1140" y1="598" x2="1160" y2="598" stroke="#c0560a" stroke-width="6"/>
+<polyline fill="none" stroke="#c0560a" stroke-width="2.5" points="1150,585 1150,570"/>
+<polyline fill="none" stroke="#c0560a" stroke-width="2.5" points="1150,570 1150,552"/>
+<line x1="1136" y1="552" x2="1164" y2="552" stroke="#c0560a" stroke-width="3"/>
+<text x="1150" y="545" text-anchor="middle" font-size="13" fill="#c0560a" font-weight="bold">+5V_POWER</text>
+<polyline fill="none" stroke="#c0560a" stroke-width="2.5" points="1150,598 1150,605"/>
+<polyline fill="none" stroke="#c0560a" stroke-width="2.5" points="1150,605 1150,620"/>
+<line x1="1134" y1="620" x2="1166" y2="620" stroke="#c0560a" stroke-width="2.5"/>
+<line x1="1140" y1="626" x2="1160" y2="626" stroke="#c0560a" stroke-width="2.5"/>
+<line x1="1146" y1="632" x2="1154" y2="632" stroke="#c0560a" stroke-width="2.5"/>
+<text x="1150" y="655" text-anchor="middle" font-size="13" fill="#c0560a" font-weight="bold">GND_POWER</text>
+<text x="1176" y="580" text-anchor="start" font-size="16" fill="#c0560a" font-weight="bold">+</text>
+<text x="1120" y="600" text-anchor="start" font-size="14" fill="#c0560a" font-weight="bold">5 В</text>
+<text x="600" y="700" text-anchor="middle" font-size="14" fill="#222">HIGH на GPIO → світлодіод світить → транзистор відкритий → +5 В на IN.   LOW → світлодіод згас → резистор 2.2 кОм тягне IN до GND_POWER.</text>
+<text x="600" y="725" text-anchor="middle" font-size="14" fill="#555">GND_MCU і GND_POWER ніде не з'єднуються. KY-040 підключений до 3V3 і GND_MCU, як і раніше.</text>
+</svg>

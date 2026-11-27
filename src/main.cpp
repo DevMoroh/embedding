@@ -6,17 +6,12 @@
 #include "drv8833.h"
 #include "encoder.h"
 #include "pid.h"
-#include "pot.h"
 
-// Драйвер DRV8833: входи першого каналу (виходи OUT1/OUT2 — на двигун)
+// Драйвер DRV8833: входи першого каналу (виходи OUT1/OUT2 — на двигун).
+// GPIO керують світлодіодами оптронів PC817, а ті вже подають сигнал на IN1/IN2:
+// землі ESP32 і драйвера розділені. Оптрон не інвертує сигнал (HIGH на GPIO — HIGH на IN)
 #define MOTOR_IN1 GPIO_NUM_16
 #define MOTOR_IN2 GPIO_NUM_17
-
-// Потенціометр B10K: середній вивід на GPIO4 (ADC1_CH3)
-#define POT_GPIO GPIO_NUM_4
-#define POT_SAMPLES 16U
-// На який кут повертається ручка від упору до упору (у B10K зазвичай близько 270°)
-#define POT_TRAVEL_DEG 270.0f
 
 // Енкодер KY-040 на вихідному валу двигуна: канали A (CLK) і B (DT)
 #define ENCODER_A GPIO_NUM_7
@@ -42,6 +37,14 @@
 // Період циклу керування; тік FreeRTOS у цьому проєкті — 10 мс
 #define CONTROL_PERIOD_MS 10
 #define LOG_PERIOD_MS 250
+// Через скільки мілісекунд переходимо до наступного кута зі списку
+#define SETPOINT_INTERVAL_MS 3000
+
+// Цільові кути відносно положення валу на старті; двигун їде по них по черзі
+static const float ANGLE_SETPOINTS_DEG[] = {
+    0.0f, 45.0f, 90.0f, 135.0f, 180.0f, 225.0f, 270.0f, 315.0f,
+};
+#define SETPOINT_COUNT (sizeof(ANGLE_SETPOINTS_DEG) / sizeof(ANGLE_SETPOINTS_DEG[0]))
 
 // Коефіцієнти PID з гілки уроку; вихід — відсотки ШІМ, знак задає напрямок
 static const pid_config_t PID_CONFIG = {
@@ -53,11 +56,6 @@ static const pid_config_t PID_CONFIG = {
     .integral_min = -500.0f,
     .integral_max = 500.0f,
 };
-
-// Кут ручки від -POT_TRAVEL_DEG/2 до +POT_TRAVEL_DEG/2, середина — 0°
-static float pot_to_angle(uint32_t raw) {
-    return (float)raw * POT_TRAVEL_DEG / POT_RAW_MAX - POT_TRAVEL_DEG / 2.0f;
-}
 
 // Кут валу двигуна за відліками енкодера
 static float encoder_to_angle(int32_t count) {
@@ -100,9 +98,6 @@ extern "C" void app_main() {
     };
     ESP_ERROR_CHECK(drv8833_init(&motor, &motor_config));
 
-    pot_t pot = {};
-    ESP_ERROR_CHECK(pot_init(&pot, POT_GPIO));
-
     encoder_ctx_t encoder = {};
     ESP_ERROR_CHECK(encoder_init(&encoder, ENCODER_A, ENCODER_B, GPIO_NUM_NC,
                                  ENCODER_GLITCH_FILTER_NS));
@@ -110,30 +105,36 @@ extern "C" void app_main() {
     pid_controller_t pid = {};
     ESP_ERROR_CHECK(pid_init(&pid, &PID_CONFIG));
 
-    // Вважаємо, що на старті вал стоїть там, куди показує ручка:
-    // далі двигун повторює зміни кута ручки відносно цього положення
-    uint32_t raw = 0;
-    ESP_ERROR_CHECK(pot_read(&pot, POT_SAMPLES, &raw, NULL));
-    const float start_offset_deg = pot_to_angle(raw);
+    // Положення валу на старті вважаємо кутом 0°
     int32_t start_count = 0;
     ESP_ERROR_CHECK(encoder_read(&encoder, &start_count));
 
-    printf("DRV8833 + B10K + KY-040: the motor follows the knob angle\n");
-    printf("Motor IN1=GPIO%d IN2=GPIO%d, pot GPIO%d, encoder A=GPIO%d B=GPIO%d\n",
-           MOTOR_IN1, MOTOR_IN2, POT_GPIO, ENCODER_A, ENCODER_B);
-    printf("Start angle %.1f deg, tolerance %.1f deg\n", start_offset_deg, ANGLE_TOLERANCE_DEG);
+    printf("DRV8833 + KY-040 + PID: the motor steps through %u angles\n",
+           (unsigned)SETPOINT_COUNT);
+    printf("Motor IN1=GPIO%d IN2=GPIO%d, encoder A=GPIO%d B=GPIO%d\n",
+           MOTOR_IN1, MOTOR_IN2, ENCODER_A, ENCODER_B);
+    printf("New target every %d ms, tolerance %.1f deg\n",
+           SETPOINT_INTERVAL_MS, ANGLE_TOLERANCE_DEG);
 
+    size_t setpoint_index = 0;
+    uint32_t setpoint_elapsed_ms = 0;
     uint32_t log_elapsed_ms = 0;
     // Записує час останнього пробудження для vTaskDelayUntil
     TickType_t last_wake = xTaskGetTickCount();
 
     while (1) {
-        ESP_ERROR_CHECK(pot_read(&pot, POT_SAMPLES, &raw, NULL));
-        const float target_deg = pot_to_angle(raw);
+        // Час переходити до наступного кута: нова ціль, тож скидаємо історію PID
+        setpoint_elapsed_ms += CONTROL_PERIOD_MS;
+        if (setpoint_elapsed_ms >= SETPOINT_INTERVAL_MS) {
+            setpoint_elapsed_ms = 0;
+            setpoint_index = (setpoint_index + 1) % SETPOINT_COUNT;
+            ESP_ERROR_CHECK(pid_reset(&pid));
+        }
+        const float target_deg = ANGLE_SETPOINTS_DEG[setpoint_index];
 
         int32_t count = 0;
         ESP_ERROR_CHECK(encoder_read(&encoder, &count));
-        const float angle_deg = start_offset_deg + encoder_to_angle(count - start_count);
+        const float angle_deg = encoder_to_angle(count - start_count);
         const float error_deg = target_deg - angle_deg;
 
         // Похибка росте замість зменшуватися — напрямок енкодера не збігається з двигуном
