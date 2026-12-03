@@ -157,5 +157,5 @@
 <text x="1176" y="580" text-anchor="start" font-size="16" fill="#c0560a" font-weight="bold">+</text>
 <text x="1120" y="600" text-anchor="start" font-size="14" fill="#c0560a" font-weight="bold">5 В</text>
 <text x="600" y="700" text-anchor="middle" font-size="14" fill="#222">HIGH на GPIO → світлодіод світить → транзистор відкритий → +5 В на IN.   LOW → світлодіод згас → резистор 2.2 кОм тягне IN до GND_POWER.</text>
-<text x="600" y="725" text-anchor="middle" font-size="14" fill="#555">GND_MCU і GND_POWER ніде не з'єднуються. KY-040 підключений до 3V3 і GND_MCU, як і раніше.</text>
+<text x="600" y="725" text-anchor="middle" font-size="14" fill="#555">GND_MCU і GND_POWER ніде не з'єднуються. Потенціометр (середній вивід на GPIO4) і KY-040 підключені до 3V3 і GND_MCU.</text>
 </svg>
