@@ -118,6 +118,15 @@ GND_MCU ─────────── 2 катод   емітер   3 ──
 | `MIN_MOVING_PWM_PERCENT` | 50 | заповнення ШІМ, з якого двигун зрушує з місця (значення з гілки уроку для TT-двигуна з KY-040) |
 | `ANGLE_TOLERANCE_DEG` | 5 | точність: ближче — вважаємо, що доїхали |
 | `PID_CONFIG` | kp 5, ki 7, kd 30 | коефіцієнти PID з гілки уроку |
+| `OPTO_INVERTS` | 0 | `0` — макетка (резистор з емітера оптрона на GND_POWER), `1` — друкована плата (резистор з колектора на +5 В, оптрон інвертує сигнал) |
+
+## Друкована плата
+
+Схема і двошарова плата в KiCad лежать у [`hardware/motor_control/`](hardware/motor_control/README.md): ESP32-S3, два PC817, DRV8833, роз'єми J1–J4, розділені заливки GND_MCU і GND_POWER з ізоляційною смугою під оптронами.
+
+На платі підтяжка виходу оптрона іде **до +5 В** (вимога завдання), тому оптрон інвертує сигнал. Для прошивки плати встановіть `OPTO_INVERTS` в `1`.
+
+![Плата](hardware/motor_control/docs/pcb_3d.png)
 
 ## Структура
 
@@ -127,5 +136,6 @@ GND_MCU ─────────── 2 катод   емітер   3 ──
 - `lib/pid/` — PID-регулятор з обмеженням інтеграла (anti-windup)
 - `lib/drv8833/` — драйвер DRV8833: швидкість −100…100 %, знак задає напрямок
 - `lib/pwm/` — обгортка над LEDC
+- `hardware/motor_control/` — схема і плата в KiCad, файли для заводу
 
 `lib/drv8833`, `lib/pwm`, `lib/encoder` і `lib/pid` взято з [vladimirvk2007/Beetroot_EMB_4 (esp32_espidf_pwm_encoder_drv8833)](https://github.com/vladimirvk2007/Beetroot_EMB_4/tree/esp32_espidf_pwm_encoder_drv8833). Під ESP-IDF 6 прибрано застарілі поля `intr_type` (LEDC) і `io_loop_back` (PCNT).

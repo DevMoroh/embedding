@@ -10,9 +10,15 @@
 
 // Драйвер DRV8833: входи першого каналу (виходи OUT1/OUT2 — на двигун).
 // GPIO керують світлодіодами оптронів PC817, а ті вже подають сигнал на IN1/IN2:
-// землі ESP32 і драйвера розділені. Оптрон не інвертує сигнал (HIGH на GPIO — HIGH на IN)
+// землі ESP32 і драйвера розділені
 #define MOTOR_IN1 GPIO_NUM_16
 #define MOTOR_IN2 GPIO_NUM_17
+
+// Як підключено вихід оптрона:
+// 0 — макетка: резистор з емітера на GND_POWER, оптрон не інвертує (HIGH на GPIO — HIGH на IN);
+// 1 — плата hardware/motor_control: резистор з колектора на +5 В, оптрон інвертує
+//     (HIGH на GPIO — LOW на IN), тож ШІМ інвертуємо апаратно, щоб на IN прийшов правильний сигнал
+#define OPTO_INVERTS 0
 
 // Потенціометр B10K: середній вивід на GPIO4 (ADC1_CH3)
 #define POT_GPIO GPIO_NUM_4
@@ -88,7 +94,7 @@ extern "C" void app_main() {
             .frequency_hz = PWM_FREQUENCY_HZ,
             .resolution = PWM_RESOLUTION,
             .duty = 0,
-            .inverted = false,
+            .inverted = OPTO_INVERTS,
         },
         .in2 = {
             .gpio = MOTOR_IN2,
@@ -97,7 +103,7 @@ extern "C" void app_main() {
             .frequency_hz = PWM_FREQUENCY_HZ,
             .resolution = PWM_RESOLUTION,
             .duty = 0,
-            .inverted = false,
+            .inverted = OPTO_INVERTS,
         },
     };
     ESP_ERROR_CHECK(drv8833_init(&motor, &motor_config));
