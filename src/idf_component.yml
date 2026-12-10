@@ -1,0 +1,4 @@
+## Компоненти з реєстру Espressif, які ESP-IDF завантажує під час збирання
+dependencies:
+  # Клієнт MQTT: з ESP-IDF 6 він більше не входить у сам фреймворк
+  espressif/mqtt: "*"
